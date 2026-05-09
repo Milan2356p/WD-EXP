@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}News — Springfield Alumni Portal{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-tag">LATEST NEWS</div>
+    <h1 class="page-hero-title">Alumni <span class="gold">News Feed</span></h1>
+    <p class="page-hero-sub">Stories, achievements, and announcements from the Springfield community.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container news-layout">
+
+    <!-- LEFT: Articles -->
+    <div class="news-main">
+
+      <!-- Search + filter -->
+      <div class="news-controls">
+        <input type="text" id="newsSearch" placeholder="🔍 Search news..." class="news-search" oninput="filterNews()" />
+        <div class="news-filters">
+          {% for f in ['All', 'Events', 'Achievements', 'Obituaries', 'Campus News'] %}
+          <button class="tab-btn {% if loop.first %}active{% endif %}"
+                  data-tag="{{ f }}" onclick="filterTag(this)">{{ f }}</button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Article cards -->
+      <div id="newsCards">
+        {% for a in articles %}
+        <article class="news-card" data-tag="{{ a.tag }}">
+          <div class="news-tag-badge tag-{{ a.tag | replace(' ','_') | lower }}">{{ a.tag }}</div>
+          <div class="news-date">{{ a.date }}</div>
+          <h3 class="news-title">{{ a.title }}</h3>
+          <p class="news-body">{{ a.body }}</p>
+          <a href="#" class="card-link">Read More →</a>
+        </article>
+        {% endfor %}
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Upcoming events -->
+    <aside class="news-sidebar">
+      <div class="upcoming-card">
+        <h3>UPCOMING</h3>
+        <ul class="upcoming-list">
+          {% for u in upcoming %}
+          <li class="upcoming-item">
+            <div class="upcoming-date">{{ u.date }}</div>
+            <div class="upcoming-event">{{ u.event }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </aside>
+
+  </div>
+</section>
+
+<script>
+  function filterNews() {
+    const q = document.getElementById('newsSearch').value.toLowerCase();
+    document.querySelectorAll('.news-card').forEach(card => {
+      card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+  function filterTag(btn) {
+    document.querySelectorAll('.news-filters .tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tag = btn.dataset.tag;
+    document.querySelectorAll('.news-card').forEach(card => {
+      card.style.display = (tag === 'All' || card.dataset.tag.toUpperCase() === tag.toUpperCase()) ? '' : 'none';
+    });
+  }
+</script>
+
+{% endblock %}

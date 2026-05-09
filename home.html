@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Home — Springfield Alumni Portal{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Section ───────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg-circle"></div>
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <div class="hero-est">EST. 1965</div>
+      <h1 class="hero-title">Springfield<br><span class="gold">Alumni</span><br>Portal</h1>
+      <p class="hero-sub">Your gateway to reconnect with classmates,<br>explore event memories, and support<br>your alma mater through generous donations.</p>
+      <div class="hero-btns">
+        <a href="{{ url_for('register') }}" class="btn-gold">Register Now</a>
+        <a href="{{ url_for('gallery') }}"  class="btn-outline">Learn More</a>
+      </div>
+    </div>
+    <div class="hero-emblem">
+      <div class="emblem-ring">
+        <span class="emblem-icon">🎓</span>
+        <div class="emblem-label">Connect · Celebrate · Give Back</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats Bar ──────────────────────────────────────────── -->
+<section class="stats-bar">
+  <div class="container stats-grid">
+    <div class="stat-card">
+      <div class="stat-number gold">{{ alumni_count }}</div>
+      <div class="stat-label">Alumni Registered</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number gold">₹{{ "{:,.0f}".format(total_donated) }}</div>
+      <div class="stat-label">Total Raised</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number gold">{{ donor_count }}</div>
+      <div class="stat-label">Generous Donors</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number gold">32</div>
+      <div class="stat-label">Scholarships Awarded</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Feature Cards ──────────────────────────────────────── -->
+<section class="features section">
+  <div class="container">
+    <h2 class="section-title">Everything in One Place</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📝</div>
+        <h3>Alumni Registration</h3>
+        <p>Join the growing community of Springfield graduates. Stay connected, update your details, and be part of our legacy.</p>
+        <a href="{{ url_for('register') }}" class="card-link">Register →</a>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🖼️</div>
+        <h3>Event Gallery</h3>
+        <p>Relive cherished memories from reunions, sports days, cultural fests, and graduation ceremonies.</p>
+        <a href="{{ url_for('gallery') }}" class="card-link">View Gallery →</a>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">❤️</div>
+        <h3>Donate & Give Back</h3>
+        <p>Support scholarships, infrastructure, and the arts. Every rupee goes directly to enriching student lives.</p>
+        <a href="{{ url_for('donate') }}" class="card-link">Donate Now →</a>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📰</div>
+        <h3>Alumni News</h3>
+        <p>Stay updated with achievements, campus news, upcoming events, and stories from the Springfield community.</p>
+        <a href="{{ url_for('news') }}" class="card-link">Read News →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA Banner ─────────────────────────────────────────── -->
+<section class="cta-banner">
+  <div class="container cta-inner">
+    <div>
+      <h2>Be Part of the Legacy</h2>
+      <p>Register · Explore · Donate · Reconnect</p>
+    </div>
+    <div class="cta-btns">
+      <a href="{{ url_for('register') }}" class="btn-gold">Register</a>
+      <a href="{{ url_for('donate') }}"   class="btn-outline">Donate</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

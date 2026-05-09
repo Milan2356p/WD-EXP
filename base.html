@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Springfield Alumni Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ── Navigation ─────────────────────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-inner container">
+      <a href="{{ url_for('home') }}" class="nav-brand">
+        <span class="brand-icon">🎓</span>
+        <div class="brand-text">
+          <span class="brand-name">Springfield</span>
+          <span class="brand-sub">Alumni Portal</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="{{ url_for('home') }}"     class="nav-link {% if request.endpoint=='home'     %}active{% endif %}">Home</a></li>
+        <li><a href="{{ url_for('register') }}" class="nav-link {% if request.endpoint=='register' %}active{% endif %}">Register</a></li>
+        <li><a href="{{ url_for('gallery') }}"  class="nav-link {% if request.endpoint=='gallery'  %}active{% endif %}">Gallery</a></li>
+        <li><a href="{{ url_for('donate') }}"   class="nav-link {% if request.endpoint=='donate'   %}active{% endif %}">Donate</a></li>
+        <li><a href="{{ url_for('news') }}"     class="nav-link {% if request.endpoint=='news'     %}active{% endif %}">News</a></li>
+      </ul>
+      <a href="{{ url_for('register') }}" class="btn-gold nav-cta">Register Now</a>
+    </div>
+  </nav>
+
+  <!-- ── Flash messages ─────────────────────────────────── -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for cat, msg in messages %}
+          <div class="flash flash-{{ cat }}">
+            {% if cat == 'success' %}✅{% else %}⚠️{% endif %} {{ msg }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ── Page content ───────────────────────────────────── -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-icon">🎓</span>
+        <div>
+          <div class="brand-name">Springfield Alumni Portal</div>
+          <div class="footer-sub">EST. 1965 · Connect · Celebrate · Give Back</div>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('register') }}">Register</a>
+        <a href="{{ url_for('gallery') }}">Gallery</a>
+        <a href="{{ url_for('donate') }}">Donate</a>
+        <a href="{{ url_for('news') }}">News</a>
+      </div>
+      <p class="footer-copy">© 2025 Springfield Alumni Portal. Tax-exempt under 80G.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

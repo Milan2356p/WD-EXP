@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block title %}Donate — Springfield Alumni Portal{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-tag">GIVE BACK</div>
+    <h1 class="page-hero-title">Support Your <span class="gold">Alma Mater</span></h1>
+    <p class="page-hero-sub">Every contribution directly enriches student lives at Springfield.</p>
+  </div>
+</section>
+
+<!-- Donation stats bar -->
+<section class="stats-bar">
+  <div class="container stats-grid">
+    <div class="stat-card">
+      <div class="stat-number gold">₹{{ "{:,.0f}".format(total_donated) }}</div>
+      <div class="stat-label">Raised</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number gold">{{ donor_count }}</div>
+      <div class="stat-label">Donors</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number gold">32</div>
+      <div class="stat-label">Scholarships</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container donate-layout">
+
+    <!-- LEFT: Donation form -->
+    <div class="donate-form-card">
+      <h2>Select Donation Amount</h2>
+
+      <form method="POST" action="{{ url_for('donate') }}" id="donateForm">
+
+        <!-- Quick-select amount buttons -->
+        <div class="amount-grid" id="amountGrid">
+          {% for amt in [500, 1000, 2500, 5000, 10000] %}
+          <button type="button" class="amount-btn {% if amt == 1000 %}selected{% endif %}"
+                  data-amount="{{ amt }}" onclick="selectAmount({{ amt }})">
+            ₹{{ "{:,}".format(amt) }}
+          </button>
+          {% endfor %}
+          <button type="button" class="amount-btn" onclick="showCustom()">Custom</button>
+        </div>
+
+        <!-- Hidden + visible amount inputs -->
+        <input type="hidden"  name="amount" id="hiddenAmount" value="1000" />
+        <input type="number"  id="customAmount" class="custom-amount-input"
+               placeholder="Enter custom amount (₹)" min="1" style="display:none"
+               oninput="document.getElementById('hiddenAmount').value=this.value" />
+
+        <!-- Fund selector -->
+        <div class="form-group mt-1">
+          <label>Donate Towards</label>
+          <select name="fund" class="form-select">
+            <option>📚 Scholarship Fund</option>
+            <option>🏗️ Infrastructure</option>
+            <option>🎨 Sports &amp; Arts</option>
+            <option>🔬 Research Fund</option>
+          </select>
+        </div>
+
+        <div class="form-grid mt-1">
+          <div class="form-group">
+            <label for="donor_name">Full Name <span class="req">*</span></label>
+            <input type="text" id="donor_name" name="donor_name" placeholder="Your name" required />
+          </div>
+          <div class="form-group">
+            <label for="donor_email">Email <span class="req">*</span></label>
+            <input type="email" id="donor_email" name="donor_email" placeholder="you@example.com" required />
+          </div>
+        </div>
+
+        <button type="button" class="btn-gold btn-lg btn-full mt-1" onclick="openRazorpay()">❤️ Donate Now</button>
+        <p class="form-note center">Tax-exempt under Section 80G · Secured by Razorpay</p>
+
+        <!-- Hidden form submitted AFTER Razorpay success -->
+        <form method="POST" action="{{ url_for('donate') }}" id="hiddenDonateForm">
+          <input type="hidden" name="donor_name"       id="hName" />
+          <input type="hidden" name="donor_email"      id="hEmail" />
+          <input type="hidden" name="amount"           id="hAmount" />
+          <input type="hidden" name="razorpay_payment_id" id="hPaymentId" />
+        </form>
+      </form>
+    </div>
+
+    <!-- RIGHT: allocation breakdown + recent donors -->
+    <div class="donate-sidebar">
+
+      <div class="allocation-card">
+        <h3>Where Your Money Goes</h3>
+        <div class="alloc-list">
+          <div class="alloc-item">
+            <div class="alloc-label"><span>Scholarships</span><span class="alloc-pct gold">45%</span></div>
+            <div class="alloc-bar"><div class="alloc-fill" style="width:45%"></div></div>
+          </div>
+          <div class="alloc-item">
+            <div class="alloc-label"><span>Infrastructure</span><span class="alloc-pct gold">25%</span></div>
+            <div class="alloc-bar"><div class="alloc-fill" style="width:25%"></div></div>
+          </div>
+          <div class="alloc-item">
+            <div class="alloc-label"><span>Sports &amp; Arts</span><span class="alloc-pct gold">18%</span></div>
+            <div class="alloc-bar"><div class="alloc-fill" style="width:18%"></div></div>
+          </div>
+          <div class="alloc-item">
+            <div class="alloc-label"><span>Research Fund</span><span class="alloc-pct gold">12%</span></div>
+            <div class="alloc-bar"><div class="alloc-fill" style="width:12%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      {% if recent_donors %}
+      <div class="recent-donors-card">
+        <h3>Recent Donors</h3>
+        <ul class="donors-list">
+          {% for d in recent_donors %}
+          <li class="donor-item">
+            <div class="donor-avatar">{{ d.name[0].upper() }}</div>
+            <div class="donor-info">
+              <div class="donor-name">{{ d.name }}</div>
+              <div class="donor-date">{{ d.date }}</div>
+            </div>
+            <div class="donor-amount gold">₹{{ "{:,.0f}".format(d.amount) }}</div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+<!-- Razorpay SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+  function openRazorpay() {
+    const name   = document.getElementById('donor_name').value.trim();
+    const email  = document.getElementById('donor_email').value.trim();
+    const amount = parseInt(document.getElementById('hiddenAmount').value) || 0;
+
+    if (!name || !email) {
+      alert('Please enter your name and email before donating.');
+      return;
+    }
+    if (amount < 1) {
+      alert('Please select or enter a donation amount.');
+      return;
+    }
+
+    const options = {
+      // ⚠️ REPLACE with your Razorpay TEST Key ID from razorpay.com/dashboard
+      key: 'rzp_test_Siyp9fSS6TRNgy',
+
+      amount: amount * 100,          // Razorpay expects paise (₹1 = 100 paise)
+      currency: 'INR',
+      name: 'Springfield Alumni Portal',
+      description: 'Alumni Donation',
+      image: '',                     // optional logo URL
+
+      prefill: { name: name, email: email },
+
+      theme: { color: '#f5a623' },   // gold — matches your design
+
+      handler: function (response) {
+        // Payment successful — fill hidden form and submit to Flask
+        document.getElementById('hName').value      = name;
+        document.getElementById('hEmail').value     = email;
+        document.getElementById('hAmount').value    = amount;
+        document.getElementById('hPaymentId').value = response.razorpay_payment_id;
+        document.getElementById('hiddenDonateForm').submit();
+      },
+
+      modal: {
+        ondismiss: function () {
+          console.log('Payment cancelled by user.');
+        }
+      }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.open();
+  }
+
+  function selectAmount(amt) {
+    document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('selected'));
+    event.target.classList.add('selected');
+    document.getElementById('hiddenAmount').value = amt;
+    document.getElementById('customAmount').style.display = 'none';
+  }
+  function showCustom() {
+    document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('selected'));
+    event.target.classList.add('selected');
+    const c = document.getElementById('customAmount');
+    c.style.display = 'block';
+    c.focus();
+  }
+</script>
+
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Gallery — Springfield Alumni Portal{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-tag">EVENT GALLERIES</div>
+    <h1 class="page-hero-title">Relive the <span class="gold">Moments</span></h1>
+    <p class="page-hero-sub">Browse memories from every chapter of Springfield life.</p>
+  </div>
+</section>
+
+<!-- Filter tabs -->
+<section class="gallery-tabs-section">
+  <div class="container">
+    <div class="gallery-tabs" id="galleryTabs">
+      <button class="tab-btn active" data-filter="all">All Events</button>
+      <button class="tab-btn" data-filter="Reunions">Reunions</button>
+      <button class="tab-btn" data-filter="Sports Day">Sports Day</button>
+      <button class="tab-btn" data-filter="Cultural Fest">Cultural Fest</button>
+      <button class="tab-btn" data-filter="Graduation">Graduation</button>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="gallery-grid" id="galleryGrid">
+      {% for event in events %}
+      <div class="gallery-card" data-category="{{ event.category }}">
+        <div class="gallery-img-placeholder">
+          <span class="gallery-emoji">{{ event.emoji }}</span>
+        </div>
+        <div class="gallery-info">
+          <h3 class="gallery-title">{{ event.title }}</h3>
+          <div class="gallery-meta">
+            <span class="gallery-count">📷 {{ event.photos }} photos</span>
+            <span class="gallery-tag">{{ event.category }}</span>
+          </div>
+          <button class="btn-outline btn-sm">View Album</button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script>
+  // Simple filter logic
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.gallery-card').forEach(card => {
+        card.style.display = (filter === 'all' || card.dataset.category === filter) ? '' : 'none';
+      });
+    });
+  });
+</script>
+
+{% endblock %}
